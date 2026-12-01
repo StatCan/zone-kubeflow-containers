@@ -139,23 +139,24 @@ options(download.file.method="wget")
 options(width = 123)
 '''
 
+# Zone Frozen: Commenting out this test since the solution that this test looks for was also reverted for the frozen image
 
-def test_old_user_rprofile_is_fixed(package_helper):
-    """The startup script strips the wget override and the older-library
-    block from an existing ~/.Rprofile and keeps the user's own settings"""
-    _skip_unless_mid_or_later(package_helper)
+# def test_old_user_rprofile_is_fixed(package_helper):
+#     """The startup script strips the wget override and the older-library
+#     block from an existing ~/.Rprofile and keeps the user's own settings"""
+#     _skip_unless_mid_or_later(package_helper)
 
-    # r-packages-4.5 matches the old block's pattern, so it would be added to
-    # .libPaths() if the block survived.
-    script = f"""
-mkdir -p "$HOME/R/r-packages-4.5"
-cat > "$HOME/.Rprofile" <<'EOF'
-{OLD_RPROFILE}EOF
-bash /etc/cont-init.d/03-fix-user-rprofile
-Rscript -e 'cat(sum(grepl("r-packages-", .libPaths())), identical(getOption("download.file.method"), "wget"), getOption("width"))'
-"""
-    result = _execute_on_container(package_helper, ["bash", "-c", script])
-    output = result.output.decode("utf-8").strip()
-    LOGGER.info(f"Rprofile migration: {output}")
-    assert result.exit_code == 0, output
-    assert output.splitlines()[-1] == "1 FALSE 123", output
+#     # r-packages-4.5 matches the old block's pattern, so it would be added to
+#     # .libPaths() if the block survived.
+#     script = f"""
+# mkdir -p "$HOME/R/r-packages-4.5"
+# cat > "$HOME/.Rprofile" <<'EOF'
+# {OLD_RPROFILE}EOF
+# bash /etc/cont-init.d/03-fix-user-rprofile
+# Rscript -e 'cat(sum(grepl("r-packages-", .libPaths())), identical(getOption("download.file.method"), "wget"), getOption("width"))'
+# """
+#     result = _execute_on_container(package_helper, ["bash", "-c", script])
+#     output = result.output.decode("utf-8").strip()
+#     LOGGER.info(f"Rprofile migration: {output}")
+#     assert result.exit_code == 0, output
+#     assert output.splitlines()[-1] == "1 FALSE 123", output
