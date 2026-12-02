@@ -52,9 +52,14 @@ RUN apt-get update --yes && \
     gcc && \
     apt-get clean && rm -rf /var/lib/apt/lists/*
 
+# Copy the file to use for fozen image pinned R packages 
+COPY --chown=${NB_USER}:${NB_GID} r-requirements.txt ${HOME_TMP}/r-requirements.txt
+
 # Install Python dependencies, language tooling, and Jupyter server integration.
 # Keep package manager cleanup in the same layer as the install work.
 RUN mamba install --quiet --yes -c conda-forge \
+        # installed pinned R packages
+        --file ${HOME_TMP}/r-requirements.txt \
         # Keep the base image's Python. Unpinned, a new conda-forge patch
         # release (3.14.5 -> 3.14.8) upgrades it here and relinks every noarch
         # package, which fails on the base image's package cache.
@@ -91,7 +96,7 @@ RUN mamba install --quiet --yes -c conda-forge \
         'jupyterlab-lsp' \
         'jupyter-lsp' \
         'python-lsp-server' \
-        'r-base=4.6.1' \
+        'r-base=4.5.1' \
         'unixodbc' \
         'duckdb' \
         'duckdb-cli' \
@@ -123,6 +128,9 @@ RUN mamba install --quiet --yes -c conda-forge \
     && rm -rf /root/.cache /root/.npm \
     && fix-permissions $CONDA_DIR
 
+# Clean out the pinned R packages requirements file 
+RUN rm ${HOME_TMP}/r-requirements.txt
+
 # R packages as prebuilt Linux binaries from Posit Package Manager: the set
 # that came from conda-forge (scipy-notebook base + the list above)
 # plus languageserver. PPM only serves binaries when R's HTTP user agent
@@ -135,14 +143,14 @@ RUN printf '%s\n' \
         '# Posit Package Manager serves prebuilt binaries only to clients that advertise their R version.' \
         'options(HTTPUserAgent = sprintf("R/%s R (%s)", getRversion(), paste(getRversion(), R.version["platform"], R.version["arch"], R.version["os"])))' \
         >> /opt/conda/lib/R/etc/Rprofile.site \
-    && Rscript -e "pkgs <- c('arrow', 'aws.s3', 'caret', 'caTools', 'crayon', 'devtools', 'e1071', 'forecast', \
-                             'hdf5r', 'hexbin', 'htmltools', 'htmlwidgets', 'httr', 'IRkernel', 'jsonlite', \
-                             'languageserver', 'lintr', 'markdown', 'nycflights13', 'odbc', 'randomForest', 'RCurl', \
-                             'renv', 'rmarkdown', 'RODBC', 'RSQLite', 'sf', 'shiny', 'sparklyr', 'styler', 'tidymodels', \
-                             'tidyverse'); \
-                    install.packages(pkgs, repos = '${PPM_CRAN_URL}', Ncpus = parallel::detectCores()); \
-                    missing <- setdiff(pkgs, rownames(installed.packages())); \
-                    if (length(missing) > 0) stop('failed to install: ', paste(missing, collapse = ', '))" \
+    # && Rscript -e "pkgs <- c('arrow', 'aws.s3', 'caret', 'caTools', 'crayon', 'devtools', 'e1071', 'forecast', \
+    #                          'hdf5r', 'hexbin', 'htmltools', 'htmlwidgets', 'httr', 'IRkernel', 'jsonlite', \
+    #                          'languageserver', 'lintr', 'markdown', 'nycflights13', 'odbc', 'randomForest', 'RCurl', \
+    #                          'renv', 'rmarkdown', 'RODBC', 'RSQLite', 'sf', 'shiny', 'sparklyr', 'styler', 'tidymodels', \
+    #                          'tidyverse'); \
+    #                 install.packages(pkgs, repos = '${PPM_CRAN_URL}', Ncpus = parallel::detectCores()); \
+    #                 missing <- setdiff(pkgs, rownames(installed.packages())); \
+    #                 if (length(missing) > 0) stop('failed to install: ', paste(missing, collapse = ', '))" \
     # Re-register the Jupyter R kernel (the conda r-irkernel kernelspec went with the package)
     && Rscript -e "IRkernel::installspec(user = FALSE, prefix = '/opt/conda', name = 'ir', displayname = paste('R', getRversion()))" \
     && rm -rf /tmp/downloaded_packages /tmp/Rtmp* \
