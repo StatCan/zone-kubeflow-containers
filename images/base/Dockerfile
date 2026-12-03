@@ -92,6 +92,7 @@ RUN apt-get update --yes \
         libharfbuzz-dev \
         libfribidi-dev \
         kmod \
+        libfuse3-dev \
         fuse3 \
         s3fs \
         # for password complexity requirement
