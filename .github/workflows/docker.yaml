@@ -11,6 +11,7 @@ on:
       - "!images/*/README.md"
       - "tests/**"
       - "!tests/README.md"
+      - "docker-bake.hcl"
       - "requirements-dev.txt"
   pull_request:
     paths:
@@ -20,6 +21,7 @@ on:
       - "!images/*/README.md"
       - "tests/**"
       - "!tests/README.md"
+      - "docker-bake.hcl"
       - "requirements-dev.txt"
 
 jobs:
@@ -37,15 +39,27 @@ jobs:
           chmod +x ./make_helpers/get_branch_name.sh
           BRANCH_NAME=$(./make_helpers/get_branch_name.sh)
           echo "branch-name=$BRANCH_NAME"
-          echo "branch-name=$BRANCH_NAME" >> $GITHUB_OUTPUT
+          echo "branch-name=$BRANCH_NAME" >> "$GITHUB_OUTPUT"
+
+  upstream-scipy:
+    needs: [vars]
+    uses: ./.github/workflows/docker-build-upstream.yaml
+    with:
+      base-image: "ubuntu:24.04@sha256:fe81560990fae86dc4743202b2cb4d3df98d0bcf949173cecef15ce1127ef852"
+      registry-name: "${{ needs.vars.outputs.REGISTRY_NAME }}"
+      branch-name: "${{ needs.vars.outputs.branch-name }}"
+    secrets:
+      REGISTRY_USERNAME: ${{ secrets.REGISTRY_USERNAME }}
+      REGISTRY_PASSWORD: ${{ secrets.REGISTRY_PASSWORD }}
 
   base:
-    needs: [vars]
+    needs: [vars, upstream-scipy]
     uses: ./.github/workflows/docker-steps.yaml
     with:
       image: "base"
       directory: "base"
-      base-image: "quay.io/jupyter/datascience-notebook:2025-08-15"
+      parent-image: "scipy-notebook"
+      parent-image-is-diff: "${{ needs.upstream-scipy.outputs.is-diff }}"
       registry-name: "${{ needs.vars.outputs.REGISTRY_NAME }}"
       branch-name: "${{ needs.vars.outputs.branch-name }}"
     secrets:

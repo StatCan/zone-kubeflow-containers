@@ -8,7 +8,7 @@ USER root
 
 # SAS
 # Install Quarto
-ENV QUARTO_VERSION=1.8.26
+ENV QUARTO_VERSION=1.11.9
 ARG QUARTO_URL=https://github.com/quarto-dev/quarto-cli/releases/download/v${QUARTO_VERSION}/quarto-${QUARTO_VERSION}-linux-amd64.tar.gz
 ARG QUARTO_CHECKSUM_URL=https://github.com/quarto-dev/quarto-cli/releases/download/v${QUARTO_VERSION}/quarto-${QUARTO_VERSION}-checksums.txt
 
@@ -25,16 +25,15 @@ RUN wget -q ${QUARTO_URL} -O /tmp/quarto-${QUARTO_VERSION}-linux-amd64.tar.gz &&
     rm -rf /var/lib/apt/lists/*
 
 RUN groupadd -g 1002 sasstaff && \
-    usermod -a -G sasstaff jovyan && \
-    echo "jovyan:jovyan" | chpasswd
+    usermod -a -G sasstaff jovyan
 
 # Dockerfile GIST: https://gist.github.com/Jose-Matsuda/c66dbf758620e4ae6bbd811a7b6471f1 
-COPY --chown=jovyan:sasstaff --from=stcthezoneacr.azurecr.io/sasm8:updated /usr/local/SASHome /usr/local/SASHome
+COPY --chown=jovyan:sasstaff --from=stcthezoneacr.azurecr.io/sasm8:emudhra26 /usr/local/SASHome /usr/local/SASHome
 
 RUN ln -s /usr/local/SASHome/SASFoundation/9.4/bin/sas_en /usr/local/bin/sas 
 
 # MinIO Client install
-COPY --from=minio/mc:RELEASE.2025-08-13T08-35-41Z /bin/mc /usr/local/bin/mc
+COPY --from=stcthezoneacr.azurecr.io/minio/mc:RELEASE.2025-08-13T08-35-41Z /bin/mc /usr/local/bin/mc
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     libmagic1 \
