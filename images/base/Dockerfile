@@ -89,6 +89,7 @@ RUN apt-get update --yes \
         libfontconfig1-dev \
         libpq-dev \
         fuse3 \
+        s3fs \
         zlib1g-dev \
         libharfbuzz-dev \
         libfribidi-dev \
