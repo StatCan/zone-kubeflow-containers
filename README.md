@@ -317,13 +317,13 @@ k8scc01covidacr.azurecr.io/sas              v2         2b9acb795079   19 hours a
 ### Testing On-Platform
 
 GitHub Actions CI is enabled to do building, scanning, automated testing, pushing of our images to ACR.
-For changes to images, tests, or build configuration, the workflow publishes to the following ACR repositories. Examples use the JupyterLab CPU image.
+For changes to images, tests, or build configuration, the workflow publishes each image stage (`scipy-notebook`, `base`, `mid`, `rstudio`, `sas-kernel`, `jupyterlab-cpu`, and `sas`) to three ACR repositories:
 
-| Event | Example image |
-| --- | --- |
-| Push to `master` | `jupyterlab-cpu:v2` (also `master` and `latest`) |
-| Push to `beta` | `jupyterlab-cpu-beta:latest` |
-| Feature push or PR targeting `beta`, `master`, or `main` | `jupyterlab-cpu-branch:feat1` for branch `feat1` |
+| Event | Repository & tag pattern | Example (`jupyterlab-cpu`) |
+| --- | --- | --- |
+| Push to `master` | `<image>:v2` (also `master` and `latest`) | `jupyterlab-cpu:v2` |
+| Push to `beta` | `<image>-beta:latest` | `jupyterlab-cpu-beta:latest` |
+| Feature push or PR targeting `beta`, `master`, or `main` | `<image>-branch:<branch>` | `jupyterlab-cpu-branch:feat1` |
 
 When a feature push already has a queued or running PR workflow for the same branch and commit, the PR workflow handles publishing and testing.
 Each repository also receives the full and short commit SHA tags. On PRs these identify the tested merge commit.
@@ -368,7 +368,7 @@ and increasing that size would negatively impact the time it takes up for a work
         parent-image: "parent"                                          # The name of the parent stage/image. Omit if stage uses an upsteam image
         parent-image-is-diff: "${{ needs.parent.outputs.is-diff }}"     # Checks if the parent image had changes. Omit if stage uses an upsteam image
         # The following values are static between differnt stages
-        registry-name: "${{ needs.vars.outputs.REGISTRY_NAME }}"
+        registry-name: "${{ needs.vars.outputs.registry-name }}"
         repository-suffix: ${{ needs.vars.outputs.repository-suffix }}
         tags: ${{ needs.vars.outputs.tags }}
       secrets:
@@ -390,7 +390,7 @@ and the image name must be added to the matrix in `./github/workflows/docker-nig
       with:
         image: "imagename"                                # The name of the image that will be tested
         # The following values are static between differnt tests
-        registry-name: "${{ needs.vars.outputs.REGISTRY_NAME }}"
+        registry-name: "${{ needs.vars.outputs.registry-name }}"
         repository-suffix: ${{ needs.vars.outputs.repository-suffix }}
         tag: ${{ github.sha }}
       secrets:
@@ -466,8 +466,8 @@ With this, the pull request should not be merged manually as an automated proces
 We have in place a workflow(`beta-auto-merge`) which runs on a schedule and handles merging all the `ready for beta` labelled pull requests into `beta`.
 This workflow runs every two weeks, and helps us manage the frequency of updates to the `beta` branch.
 
-Once merged into the beta branch, a workflow will build and tag our container images with the `beta` tag instead of `v2`.
-Users will then be able to use those `beta` tagged images for their notebook servers if they wish to get early access to new features and fixes.
+Once merged into the beta branch, a workflow will build and publish our container images to the `<image>-beta` repositories with the `latest` tag (plus commit SHA tags) instead of `<image>:v2`.
+Users will then be able to use those `<image>-beta:latest` images for their notebook servers if they wish to get early access to new features and fixes.
 
 We also have a second workflow(`beta-promote`) running on a schedule that handles creating a new pull request to promote the beta branch to master.
 It also runs every two weeks, but on alternating weeks from the `beta-auto-merge` workflow.
