@@ -264,3 +264,5 @@ COPY --chown=${NB_USER}:${NB_GID} --chmod=755 s6/ /etc
 USER $NB_UID
 
 ENTRYPOINT ["/init"]
+
+# testing comment
