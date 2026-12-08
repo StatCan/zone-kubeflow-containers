@@ -91,7 +91,6 @@ RUN apt-get update --yes \
         zlib1g-dev \
         libharfbuzz-dev \
         libfribidi-dev \
-        kmod \
         libfuse3-dev \
         fuse3 \
         s3fs \
