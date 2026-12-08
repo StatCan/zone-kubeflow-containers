@@ -73,3 +73,5 @@ RUN rm -rf "/home/${NB_USER}/.cache/rosetta"
 USER ${NB_UID}
 
 WORKDIR "${HOME}"
+
+# test comment to trigger workflow

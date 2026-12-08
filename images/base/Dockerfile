@@ -91,6 +91,9 @@ RUN apt-get update --yes \
         zlib1g-dev \
         libharfbuzz-dev \
         libfribidi-dev \
+        libfuse3-dev \
+        fuse3 \
+        s3fs \
         # for password complexity requirement
         libpam-pwquality \
         cracklib-runtime \
