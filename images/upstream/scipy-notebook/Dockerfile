@@ -73,3 +73,5 @@ RUN rm -rf "/home/${NB_USER}/.cache/rosetta"
 USER ${NB_UID}
 
 WORKDIR "${HOME}"
+
+# testing comment number 2 with cheese
