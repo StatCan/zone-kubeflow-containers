@@ -11,7 +11,7 @@ with patch.object(sys, "path", [str(BROKER_DIR), *sys.path]):
     import zone_token_broker as broker
 
 
-class TestBrokerReadTimeout(unittest.TestCase):
+class TestBrokerTransientFailures(unittest.TestCase):
     def setUp(self):
         self.scope = "test-scope"
         self.credential = broker.credential(self.scope)
@@ -33,13 +33,44 @@ class TestBrokerReadTimeout(unittest.TestCase):
         sleep.assert_called_once()
 
     @patch.object(broker.time, "sleep")
-    def test_persistent_read_timeout_stops_after_one_retry(self, sleep):
+    def test_dropped_connection_recovers(self, sleep):
+        expires_on = int(time.time()) + 3600
+        response = Mock(text=f'{{"access_token": "test-token", "expires_on": {expires_on}}}')
+        reset = requests.exceptions.ConnectionError(
+            "Connection aborted.", ConnectionResetError(104, "Connection reset by peer")
+        )
+        self.session.get.side_effect = [reset, response]
+
+        self.assertEqual(self.credential.get_token().token, "test-token")
+        self.assertEqual(self.session.get.call_count, 2)
+        sleep.assert_called_once()
+
+    @patch.object(broker.time, "sleep")
+    def test_connect_timeout_recovers(self, sleep):
+        expires_on = int(time.time()) + 3600
+        response = Mock(text=f'{{"access_token": "test-token", "expires_on": {expires_on}}}')
+        self.session.get.side_effect = [requests.exceptions.ConnectTimeout(), response]
+
+        self.assertEqual(self.credential.get_token().token, "test-token")
+        self.assertEqual(self.session.get.call_count, 2)
+
+    @patch.object(broker.time, "sleep")
+    def test_persistent_read_timeout_stops_at_attempt_limit(self, sleep):
         self.session.get.side_effect = requests.exceptions.ReadTimeout()
 
         with self.assertRaises(requests.exceptions.ReadTimeout):
             self.credential.get_token()
-        self.assertEqual(self.session.get.call_count, 2)
-        sleep.assert_called_once()
+        self.assertEqual(self.session.get.call_count, broker.MAX_TOKEN_ATTEMPTS)
+        self.assertEqual(sleep.call_count, broker.MAX_TOKEN_ATTEMPTS - 1)
+
+    @patch.object(broker.time, "sleep")
+    def test_persistent_dropped_connection_stops_at_attempt_limit(self, sleep):
+        self.session.get.side_effect = requests.exceptions.ConnectionError("Connection aborted.")
+
+        with self.assertRaises(requests.exceptions.ConnectionError):
+            self.credential.get_token()
+        self.assertEqual(self.session.get.call_count, broker.MAX_TOKEN_ATTEMPTS)
+        self.assertEqual(sleep.call_count, broker.MAX_TOKEN_ATTEMPTS - 1)
 
     def test_auth_rejection_is_reported_immediately(self):
         response = Mock(text="access denied")
