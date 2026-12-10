@@ -3,6 +3,7 @@
 import asyncio
 import json
 import os
+import random
 import re
 import time
 from collections import namedtuple
@@ -16,6 +17,7 @@ AccessToken = namedtuple("AccessToken", ["token", "expires_on"])
 DEFAULT_BROKER_URL = "http://authservice.kubeflow.svc.cluster.local:8080"
 DEFAULT_TOKEN_PATH = "/authservice/getPassthroughToken"
 EXPIRY_BUFFER_SECONDS = 300
+MAX_TOKEN_ATTEMPTS = 2
 
 BROKER_URL_ENV = "AUTHSERVICE_BROKER_URL"
 BROKER_TOKEN_PATH_ENV = "AUTHSERVICE_BROKER_TOKEN_PATH"
@@ -94,11 +96,20 @@ class BrokerClient:
         if cached and now < cached.expires_on - EXPIRY_BUFFER_SECONDS:
             return cached
 
-        response = self._get_session().get(
-            _join_url(self.broker_url, self.token_path),
-            params={"scope": scope},
-            timeout=30,
-        )
+        from requests.exceptions import ReadTimeout
+
+        session = self._get_session()
+        url = _join_url(self.broker_url, self.token_path)
+        for attempt in range(1, MAX_TOKEN_ATTEMPTS + 1):
+            try:
+                response = session.get(url, params={"scope": scope}, timeout=30)
+                break
+            except ReadTimeout:
+                if attempt == MAX_TOKEN_ATTEMPTS:
+                    raise
+                # Stagger retries from notebooks that timed out together.
+                time.sleep(random.uniform(0.5, 1.5))
+
         try:
             response.raise_for_status()
         except Exception as error:
