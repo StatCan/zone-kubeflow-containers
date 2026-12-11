@@ -88,6 +88,7 @@ EXCLUDED_PACKAGES = [
     "jupyterlab-git",
     "jupyterlab-language-pack-fr-fr",
     "jupyterlab-lsp",
+    "jupyterlab_execute_time",
     # Other
 
     # blas is a metapackage with no importable module
