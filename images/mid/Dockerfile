@@ -71,7 +71,7 @@ RUN mamba install --quiet --yes -c conda-forge \
         's3fs' \
         'fire'
 # Force nodejs to install a later version,  ZONE-706
-RUN mamba install --quiet --yes -c conda-forge \
+RUN mamba install --yes -c conda-forge \
         'mkl' \
         'graphviz' \
         'nodejs==26.15.1' \
