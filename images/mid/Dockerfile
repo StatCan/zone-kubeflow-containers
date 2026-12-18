@@ -74,7 +74,7 @@ RUN mamba install --quiet --yes -c conda-forge \
 RUN mamba install --yes -c conda-forge \
         'mkl' \
         'graphviz' \
-        'nodejs==26.15.1' \
+        # 'nodejs==26.15.1' \
         'pkg-config' \
         'jupyterlab' \
         'dash' \
@@ -102,6 +102,7 @@ RUN mamba install --quiet --yes -c conda-forge \
         'duckdb' \
         'duckdb-cli' \
         'python-duckdb' \
+        'nodejs==26.15.1' \
     && pip install --no-cache-dir \
         'kubeflow-training' \
         'git+https://github.com/betatim/vscode-binder' \
