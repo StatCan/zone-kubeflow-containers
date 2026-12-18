@@ -52,6 +52,8 @@ RUN apt-get update --yes && \
     gcc && \
     apt-get clean && rm -rf /var/lib/apt/lists/*
 
+# ZONE-706 and ZONE-704, need to update node but mid is failing building, breaking it down
+# seems to help it pass
 # Install Python dependencies, language tooling, and Jupyter server integration.
 # Keep package manager cleanup in the same layer as the install work.
 RUN mamba install --quiet --yes -c conda-forge \
@@ -68,11 +70,11 @@ RUN mamba install --quiet --yes -c conda-forge \
         'joblib==1.5.3' \
         's3fs' \
         'fire'
-#breakup
+# Force nodejs to install a later version,  ZONE-706
 RUN mamba install --quiet --yes -c conda-forge \
         'mkl' \
         'graphviz' \
-        'nodejs' \
+        'nodejs>=26.15.1' \
         'pkg-config' \
         'jupyterlab' \
         'dash' \
@@ -80,7 +82,6 @@ RUN mamba install --quiet --yes -c conda-forge \
         'ipywidgets' \
         'markupsafe' \
         'ipympl'
-#breakup
 RUN mamba install --quiet --yes -c conda-forge \
         # downgrading ipykernel to solve issue with jupyter notebooks just
         # hanging there when trying to view variables or running cells in vscode
@@ -92,7 +93,6 @@ RUN mamba install --quiet --yes -c conda-forge \
         'jupyterlab-language-pack-fr-fr' \
         'jupyterlab_execute_time' \
         'nb_conda_kernels'
-#breakup
 RUN mamba install --quiet --yes -c conda-forge \
         'jupyterlab-lsp' \
         'jupyter-lsp' \
