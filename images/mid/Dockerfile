@@ -67,7 +67,9 @@ RUN mamba install --quiet --yes -c conda-forge \
         'nanoarrow' \
         'joblib==1.5.3' \
         's3fs' \
-        'fire' \
+        'fire'
+#breakup
+RUN mamba install --quiet --yes -c conda-forge \
         'mkl' \
         'graphviz' \
         'nodejs' \
@@ -77,7 +79,9 @@ RUN mamba install --quiet --yes -c conda-forge \
         'plotly' \
         'ipywidgets' \
         'markupsafe' \
-        'ipympl' \
+        'ipympl'
+#breakup
+RUN mamba install --quiet --yes -c conda-forge \
         # downgrading ipykernel to solve issue with jupyter notebooks just
         # hanging there when trying to view variables or running cells in vscode
         # https://jirab.statcan.ca/browse/ZONE-503
@@ -87,7 +91,9 @@ RUN mamba install --quiet --yes -c conda-forge \
         'jupyter-server-proxy==4.5.0' \
         'jupyterlab-language-pack-fr-fr' \
         'jupyterlab_execute_time' \
-        'nb_conda_kernels' \
+        'nb_conda_kernels'
+#breakup
+RUN mamba install --quiet --yes -c conda-forge \
         'jupyterlab-lsp' \
         'jupyter-lsp' \
         'python-lsp-server' \
