@@ -52,6 +52,8 @@ RUN apt-get update --yes && \
     gcc && \
     apt-get clean && rm -rf /var/lib/apt/lists/*
 
+# ZONE-706 and ZONE-704, need to update node but mid is failing building, breaking it down
+# seems to help it pass
 # Install Python dependencies, language tooling, and Jupyter server integration.
 # Keep package manager cleanup in the same layer as the install work.
 RUN mamba install --quiet --yes -c conda-forge \
@@ -67,17 +69,20 @@ RUN mamba install --quiet --yes -c conda-forge \
         'nanoarrow' \
         'joblib==1.5.3' \
         's3fs' \
-        'fire' \
+        'fire'
+# Force nodejs to install a later version,  ZONE-706
+RUN mamba install --yes -c conda-forge \
         'mkl' \
         'graphviz' \
-        'nodejs' \
+        # 'nodejs==26.15.1' \
         'pkg-config' \
         'jupyterlab' \
         'dash' \
         'plotly' \
         'ipywidgets' \
         'markupsafe' \
-        'ipympl' \
+        'ipympl'
+RUN mamba install --quiet --yes -c conda-forge \
         # downgrading ipykernel to solve issue with jupyter notebooks just
         # hanging there when trying to view variables or running cells in vscode
         # https://jirab.statcan.ca/browse/ZONE-503
@@ -87,7 +92,8 @@ RUN mamba install --quiet --yes -c conda-forge \
         'jupyter-server-proxy==4.5.0' \
         'jupyterlab-language-pack-fr-fr' \
         'jupyterlab_execute_time' \
-        'nb_conda_kernels' \
+        'nb_conda_kernels'
+RUN mamba install --quiet --yes -c conda-forge \
         'jupyterlab-lsp' \
         'jupyter-lsp' \
         'python-lsp-server' \
@@ -96,6 +102,7 @@ RUN mamba install --quiet --yes -c conda-forge \
         'duckdb' \
         'duckdb-cli' \
         'python-duckdb' \
+        'nodejs==26.15.1' \
     && pip install --no-cache-dir \
         'kubeflow-training' \
         'git+https://github.com/betatim/vscode-binder' \
