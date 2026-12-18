@@ -46,6 +46,16 @@ RUN conda env create \
 COPY meow.sh /opt/conda/envs/condaenv/etc/conda/activate.d/meow.sh
 COPY woog.sh /opt/conda/envs/condaenv/etc/conda/deactivate.d/woog.sh
 
+#
+# Acticaet the env
+# Run the cleanup script
+# Deactivate the env
+## Or auto run the python when 
+
+
+# Remove the joblib
+RUN rm /opt/conda/envs/conda-fabric-env/conda-meta/joblib-1.6.0-pyhcf101f3_0.json
+
 
 USER $NB_USER
    
