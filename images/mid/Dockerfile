@@ -74,7 +74,7 @@ RUN mamba install --quiet --yes -c conda-forge \
 RUN mamba install --quiet --yes -c conda-forge \
         'mkl' \
         'graphviz' \
-        'nodejs>=26.15.1' \
+        'nodejs==26.15.1' \
         'pkg-config' \
         'jupyterlab' \
         'dash' \
