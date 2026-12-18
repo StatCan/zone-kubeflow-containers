@@ -1,0 +1,32 @@
+# Based on https://learn.microsoft.com/en-us/fabric/data-engineering/environment-manage-library-with-outbound-access-protection
+exact:
+  - azureml-synapse
+  - chat-magics
+  - chat-magics-fabric
+  - control-script
+  - ds-copilot
+  - dscopilot-installer
+  - fabric-analytics-notebook-plugin
+  - fabric-analytics-sdk
+  - fabric-connection
+  - flaml
+  - flt-python
+  - fsspec_wrapper
+  - geoanalytics-fabric
+  - impulse-python-handler
+  - kqlmagiccustom
+  - library-metadata-cooker
+  - notebookutils
+  - prose-pandas2pyspark
+  - prose-suggestions
+  - pydeequ==1.5.0+msft.1
+  - semantic-link-sempy
+  - spark-mssql-connector-fabric35
+  - spark-mssql-connector-fabric40
+  - spark-mssql-connector-fabric41
+  - sqlanalyticsconnectorpy
+  - sqlanalyticsfabricconnectorpy
+  - synapseml
+
+regex:
+  - "^synapseml-"

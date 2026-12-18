@@ -389,3 +389,6 @@ dependencies:
   - stanio==0.5.1
   - tenacity==9.1.4
   - workalendar==17.0.0
+variables:
+  SPARK_HOME: /opt/conda/envs/conda-fabric-env/lib/python3.13/site-packages
+  MEOW: ohhhhya

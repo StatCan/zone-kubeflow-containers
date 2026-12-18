@@ -154,7 +154,8 @@ graph TD
 - make bake/jupyterlab-cpu
 - make bake/sas
 
-3. Once the images is ready and available under `codker images` you can now run it and test locally.
+3. Once the images is ready and available under `docker images` you can now run it and test locally.
+4. `docker run -p 8888:8888 jupyterlab-cpu:latest`
 4. Open the running image going to `http://127.0.0.1:8888/lab`
 
 ### Building and Tagging Docker Images

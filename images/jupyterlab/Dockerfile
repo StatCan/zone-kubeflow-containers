@@ -33,19 +33,19 @@ RUN cd ${RESOURCES_PATH} && \
 # Setup the fabrik setup for the image.
 # Copy all the requirement file.  
 COPY runtime2.0.yaml /tmp/runtime2.0.yaml
+# COPY runtime2.0.yaml /meow # this doesnt copy the file in the folder, but creates a file from the content of the original one. 
+COPY runtime2.0.yaml clean_runtimes.py excludes.yml test_clean_runtimes.py /meow/
+
+USER root
+RUN fix-permissions /meow/
 
 RUN conda env create \
     -f /tmp/runtime2.0.yaml \
-    -n custom-env
+    -n conda-fabric-env
+
+COPY meow.sh /opt/conda/envs/condaenv/etc/conda/activate.d/meow.sh
+COPY woog.sh /opt/conda/envs/condaenv/etc/conda/deactivate.d/woog.sh
 
 
-# # Setup the fabrik setup for the image.
-# # Copy all the requirement file.  
-# COPY requirements-2.0.txt /tmp/requirements.txt
-
-# RUN pip install --no-cache-dir -r /tmp/requirements.txt
-
-# USER $NB_USER
-   
 USER $NB_USER
    
