@@ -97,7 +97,9 @@ RUN mamba install --quiet --yes -c conda-forge \
         'jupyterlab-lsp' \
         'jupyter-lsp' \
         'python-lsp-server' \
-        'r-base=4.6.1' \
+        # 'r-base=4.6.1' \
+        # TEST DO NOT MERGE, want to see if passes building while having installed separateley
+        'r-base' \
         'unixodbc' \
         'duckdb' \
         'duckdb-cli' \
