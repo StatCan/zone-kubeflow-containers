@@ -59,6 +59,11 @@ RUN curl -fsSLO "https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-
     tar -xJf "node-v${NODE_VERSION}-linux-x64.tar.xz" -C /usr/local --strip-components=1 && \
     rm "node-v${NODE_VERSION}-linux-x64.tar.xz"
 
+#debug
+RUN node -v && mamba list
+
+RUN mamba install --quiet --yes -c conda-forge \
+    'r-base=4.6.1'
 # Install Python dependencies, language tooling, and Jupyter server integration.
 # Keep package manager cleanup in the same layer as the install work.
 RUN mamba install --quiet --yes -c conda-forge \
@@ -99,7 +104,7 @@ RUN mamba install --quiet --yes -c conda-forge \
         'python-lsp-server' \
         # 'r-base=4.6.1' \
         # TEST DO NOT MERGE, want to see if passes building while having installed separateley
-        'r-base' \
+        # This works, but upgrades to 4.6.1 'r-base' \
         'unixodbc' \
         'duckdb' \
         'duckdb-cli' \
