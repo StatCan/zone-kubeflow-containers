@@ -140,8 +140,8 @@ RUN mamba install --quiet --yes -c conda-forge \
 
 # Move the R-base install to be later
 RUN mamba install --quiet --yes -c conda-forge \
-    'r-base=4.6.1' \
-    'rpy2'
+    'r-base=4.6.1' 
+    #'rpy2' installed already it seems like via pip
 
 RUN node -v && mamba list 
 
