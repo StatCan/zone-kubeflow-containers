@@ -62,10 +62,10 @@ RUN curl -fsSLO "https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-
 #debug
 RUN node -v && mamba list
 
-RUN mamba install --quiet --yes -c conda-forge \
-    'r-base=4.6.1'
+# RUN mamba install --quiet --yes -c conda-forge \
+#     'r-base=4.6.1'
 
-RUN node -v && mamba list 
+# RUN node -v && mamba list 
 # Install Python dependencies, language tooling, and Jupyter server integration.
 # Keep package manager cleanup in the same layer as the install work.
 RUN mamba install --quiet --yes -c conda-forge \
@@ -138,6 +138,12 @@ RUN mamba install --quiet --yes -c conda-forge \
     && rm -rf /root/.cache /root/.npm \
     && fix-permissions $CONDA_DIR
 
+# Move the R-base install to be later
+RUN mamba install --quiet --yes -c conda-forge \
+    'r-base=4.6.1'
+
+RUN node -v && mamba list 
+
 # R packages as prebuilt Linux binaries from Posit Package Manager: the set
 # that came from conda-forge (scipy-notebook base + the list above)
 # plus languageserver. PPM only serves binaries when R's HTTP user agent
@@ -162,6 +168,9 @@ RUN printf '%s\n' \
     && Rscript -e "IRkernel::installspec(user = FALSE, prefix = '/opt/conda', name = 'ir', displayname = paste('R', getRversion()))" \
     && rm -rf /tmp/downloaded_packages /tmp/Rtmp* \
     && fix-permissions $CONDA_DIR
+
+# temp
+RUN node -v && mamba list 
 
 # Zone AuthService delegated-token helper — Python package + R wrapper.
 # Provides `import zone_token_broker` in Python and `library(zonetokenbroker)`
