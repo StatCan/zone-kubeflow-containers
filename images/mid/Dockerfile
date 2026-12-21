@@ -124,7 +124,7 @@ RUN mamba install --quiet --yes -c conda-forge \
         /opt/vendor/banff-*.whl \
         /opt/vendor/banffprocessor-*.whl \
         # Python<->R bridge, previously the conda-forge build (pinned to R 4.5)
-        'rpy2' \
+        # 'rpy2' \
     && jupyter server extension enable --sys-prefix --py jupyter_server_proxy \
     && jupyter lab build --dev-build=False --minimize=False \
     && jupyter lab clean \
@@ -140,7 +140,8 @@ RUN mamba install --quiet --yes -c conda-forge \
 
 # Move the R-base install to be later
 RUN mamba install --quiet --yes -c conda-forge \
-    'r-base=4.6.1'
+    'r-base=4.6.1' \
+    'rpy2'
 
 RUN node -v && mamba list 
 
