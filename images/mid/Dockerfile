@@ -96,9 +96,7 @@ RUN mamba install --quiet --yes -c conda-forge \
         'jupyterlab-lsp' \
         'jupyter-lsp' \
         'python-lsp-server' \
-        # 'r-base=4.6.1' \
-        # TEST DO NOT MERGE, want to see if passes building while having installed separateley
-        # This works, but upgrades to 4.6.1 'r-base' \
+        'r-base=4.6.1' \
         'unixodbc' \
         'duckdb' \
         'duckdb-cli' \
@@ -155,9 +153,6 @@ RUN printf '%s\n' \
     && Rscript -e "IRkernel::installspec(user = FALSE, prefix = '/opt/conda', name = 'ir', displayname = paste('R', getRversion()))" \
     && rm -rf /tmp/downloaded_packages /tmp/Rtmp* \
     && fix-permissions $CONDA_DIR
-
-# temp
-RUN node -v && mamba list 
 
 # Zone AuthService delegated-token helper — Python package + R wrapper.
 # Provides `import zone_token_broker` in Python and `library(zonetokenbroker)`
