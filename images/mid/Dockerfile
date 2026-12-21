@@ -64,6 +64,8 @@ RUN node -v && mamba list
 
 RUN mamba install --quiet --yes -c conda-forge \
     'r-base=4.6.1'
+
+RUN node -v && mamba list 
 # Install Python dependencies, language tooling, and Jupyter server integration.
 # Keep package manager cleanup in the same layer as the install work.
 RUN mamba install --quiet --yes -c conda-forge \
