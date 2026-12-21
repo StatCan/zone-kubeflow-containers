@@ -113,9 +113,6 @@ RUN mamba install --quiet --yes -c conda-forge \
         # satisfied by the wheel alongside it.
         /opt/vendor/banff-*.whl \
         /opt/vendor/banffprocessor-*.whl \
-        # Python<->R bridge, previously the conda-forge build (pinned to R 4.5), previously install with mamba but errors.
-        # See ZONE-706 for more details
-        && pip install 'rpy2' \
     && jupyter server extension enable --sys-prefix --py jupyter_server_proxy \
     && jupyter lab build --dev-build=False --minimize=False \
     && jupyter lab clean \
@@ -128,6 +125,10 @@ RUN mamba install --quiet --yes -c conda-forge \
     && clean-layer.sh \
     && rm -rf /root/.cache /root/.npm \
     && fix-permissions $CONDA_DIR
+
+# Python<->R bridge, previously the conda-forge build (pinned to R 4.5), previously install with mamba but errors.
+# See ZONE-706 for more details
+RUN pip install 'rpy2'
 
 # R packages as prebuilt Linux binaries from Posit Package Manager: the set
 # that came from conda-forge (scipy-notebook base + the list above)
