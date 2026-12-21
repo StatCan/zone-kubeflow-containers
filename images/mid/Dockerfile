@@ -96,7 +96,6 @@ RUN mamba install --quiet --yes -c conda-forge \
         'jupyterlab-lsp' \
         'jupyter-lsp' \
         'python-lsp-server' \
-        'r-base=4.6.1' \
         'unixodbc' \
         'duckdb' \
         'duckdb-cli' \
@@ -126,9 +125,11 @@ RUN mamba install --quiet --yes -c conda-forge \
     && rm -rf /root/.cache /root/.npm \
     && fix-permissions $CONDA_DIR
 
-# Python<->R bridge, previously the conda-forge build (pinned to R 4.5), previously install with mamba but errors.
+# Separate R install, Python<->R bridge, previously the conda-forge build (pinned to R 4.5), previously install with mamba but errors.
 # See ZONE-706 for more details
-RUN pip install 'rpy2'
+RUN mamba install --yes -c conda-forge \
+    'r-base=4.6.1' \
+    && pip install 'rpy2'
 
 # R packages as prebuilt Linux binaries from Posit Package Manager: the set
 # that came from conda-forge (scipy-notebook base + the list above)
