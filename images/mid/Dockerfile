@@ -52,20 +52,12 @@ RUN apt-get update --yes && \
     gcc && \
     apt-get clean && rm -rf /var/lib/apt/lists/*
 
-# Install NodeJS independently
 # Install Node.js independently of Conda
 ARG NODE_VERSION=26.15.1
 RUN curl -fsSLO "https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-linux-x64.tar.xz" && \
     tar -xJf "node-v${NODE_VERSION}-linux-x64.tar.xz" -C /usr/local --strip-components=1 && \
     rm "node-v${NODE_VERSION}-linux-x64.tar.xz"
 
-#debug
-RUN node -v && mamba list
-
-# RUN mamba install --quiet --yes -c conda-forge \
-#     'r-base=4.6.1'
-
-# RUN node -v && mamba list 
 # Install Python dependencies, language tooling, and Jupyter server integration.
 # Keep package manager cleanup in the same layer as the install work.
 RUN mamba install --quiet --yes -c conda-forge \
@@ -123,8 +115,9 @@ RUN mamba install --quiet --yes -c conda-forge \
         # satisfied by the wheel alongside it.
         /opt/vendor/banff-*.whl \
         /opt/vendor/banffprocessor-*.whl \
-        # Python<->R bridge, previously the conda-forge build (pinned to R 4.5)
-        # 'rpy2' \
+        # Python<->R bridge, previously the conda-forge build (pinned to R 4.5), previously install with mamba but errors.
+        # See ZONE-706 for more details
+        && pip install 'rpy2' \
     && jupyter server extension enable --sys-prefix --py jupyter_server_proxy \
     && jupyter lab build --dev-build=False --minimize=False \
     && jupyter lab clean \
@@ -137,13 +130,6 @@ RUN mamba install --quiet --yes -c conda-forge \
     && clean-layer.sh \
     && rm -rf /root/.cache /root/.npm \
     && fix-permissions $CONDA_DIR
-
-# Move the R-base install to be later
-RUN mamba install --quiet --yes -c conda-forge \
-    'r-base=4.6.1' 
-    #'rpy2' installed already it seems like via pip
-
-RUN node -v && mamba list 
 
 # R packages as prebuilt Linux binaries from Posit Package Manager: the set
 # that came from conda-forge (scipy-notebook base + the list above)
