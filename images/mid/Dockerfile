@@ -52,6 +52,12 @@ RUN apt-get update --yes && \
     gcc && \
     apt-get clean && rm -rf /var/lib/apt/lists/*
 
+# Install Node.js independently of Conda
+ARG NODE_VERSION=26.15.1
+RUN curl -fsSLO "https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-linux-x64.tar.xz" && \
+    tar -xJf "node-v${NODE_VERSION}-linux-x64.tar.xz" -C /usr/local --strip-components=1 && \
+    rm "node-v${NODE_VERSION}-linux-x64.tar.xz"
+
 # Install Python dependencies, language tooling, and Jupyter server integration.
 # Keep package manager cleanup in the same layer as the install work.
 RUN mamba install --quiet --yes -c conda-forge \
@@ -70,7 +76,6 @@ RUN mamba install --quiet --yes -c conda-forge \
         'fire' \
         'mkl' \
         'graphviz' \
-        'nodejs' \
         'pkg-config' \
         'jupyterlab' \
         'dash' \
@@ -91,7 +96,6 @@ RUN mamba install --quiet --yes -c conda-forge \
         'jupyterlab-lsp' \
         'jupyter-lsp' \
         'python-lsp-server' \
-        'r-base=4.6.1' \
         'unixodbc' \
         'duckdb' \
         'duckdb-cli' \
@@ -108,8 +112,6 @@ RUN mamba install --quiet --yes -c conda-forge \
         # satisfied by the wheel alongside it.
         /opt/vendor/banff-*.whl \
         /opt/vendor/banffprocessor-*.whl \
-        # Python<->R bridge, previously the conda-forge build (pinned to R 4.5)
-        'rpy2' \
     && jupyter server extension enable --sys-prefix --py jupyter_server_proxy \
     && jupyter lab build --dev-build=False --minimize=False \
     && jupyter lab clean \
@@ -122,6 +124,12 @@ RUN mamba install --quiet --yes -c conda-forge \
     && clean-layer.sh \
     && rm -rf /root/.cache /root/.npm \
     && fix-permissions $CONDA_DIR
+
+# Separate R install, Python<->R bridge, previously the conda-forge build (pinned to R 4.5), previously install with mamba but errors.
+# See ZONE-706 for more details
+RUN mamba install --yes -c conda-forge \
+    'r-base=4.6.1' 
+RUN pip install 'rpy2' --no-cache-dir
 
 # R packages as prebuilt Linux binaries from Posit Package Manager: the set
 # that came from conda-forge (scipy-notebook base + the list above)
