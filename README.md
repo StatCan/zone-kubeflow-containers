@@ -317,25 +317,18 @@ k8scc01covidacr.azurecr.io/sas              v2         2b9acb795079   19 hours a
 ### Testing On-Platform
 
 GitHub Actions CI is enabled to do building, scanning, automated testing, pushing of our images to ACR.
-The workflows will trigger on the following:
+For changes to images, tests, or build configuration, the workflow publishes each image stage (`scipy-notebook`, `base`, `mid`, `rstudio`, `sas-kernel`, `jupyterlab-cpu`, and `sas`) to three ACR repositories:
 
-- any push to master or beta
-- any push to an open PR that edits files in `.github/workflows/` or `/images/`
+| Event | Repository & tag pattern | Example (`jupyterlab-cpu`) |
+| --- | --- | --- |
+| Push to `master` | `<image>:v2` (also `master` and `latest`) | `jupyterlab-cpu:v2` |
+| Push to `beta` | `<image>-beta:latest` | `jupyterlab-cpu-beta:latest` |
+| Feature push or PR targeting `beta`, `master`, or `main` | `<image>-branch:<branch>` | `jupyterlab-cpu-branch:feat1` |
 
-This allows for easy scanning and automated testing for images.
-
-After the workflow is complete,
-the images will be available on artifactory.cloud.statcan.ca/das-aaw-docker.
-You can access these images on https://zone.statcan.ca using any of the following:
-
-- artifactory.cloud.statcan.ca/das-aaw-docker/IMAGENAME:BRANCH_NAME
-- artifactory.cloud.statcan.ca/das-aaw-docker/IMAGENAME:SHA
-- artifactory.cloud.statcan.ca/das-aaw-docker/IMAGENAME:SHORT_SHA
-
-Pushes to master will also have the following tags:
-
-- artifactory.cloud.statcan.ca/das-aaw-docker/IMAGENAME:latest
-- artifactory.cloud.statcan.ca/das-aaw-docker/IMAGENAME:v2
+When a feature push already has a queued or running PR workflow for the same branch and commit, the PR workflow handles publishing and testing.
+Each repository also receives the full and short commit SHA tags. On PRs these identify the tested merge commit.
+All feature branches share one `-branch` repository per image. Branch names that need sanitizing or shortening get a hash suffix.
+Use the repository and tag under `artifactory.cloud.statcan.ca/das-aaw-docker/` to select an image on the Zone.
 
 ### Adding New Software
 
@@ -375,8 +368,9 @@ and increasing that size would negatively impact the time it takes up for a work
         parent-image: "parent"                                          # The name of the parent stage/image. Omit if stage uses an upsteam image
         parent-image-is-diff: "${{ needs.parent.outputs.is-diff }}"     # Checks if the parent image had changes. Omit if stage uses an upsteam image
         # The following values are static between differnt stages
-        registry-name: "${{ needs.vars.outputs.REGISTRY_NAME }}"
-        branch-name: "${{ needs.vars.outputs.branch-name }}"
+        registry-name: "${{ needs.vars.outputs.registry-name }}"
+        repository-suffix: ${{ needs.vars.outputs.repository-suffix }}
+        tags: ${{ needs.vars.outputs.tags }}
       secrets:
         REGISTRY_USERNAME: ${{ secrets.REGISTRY_USERNAME }}
         REGISTRY_PASSWORD: ${{ secrets.REGISTRY_PASSWORD }}
@@ -396,8 +390,9 @@ and the image name must be added to the matrix in `./github/workflows/docker-nig
       with:
         image: "imagename"                                # The name of the image that will be tested
         # The following values are static between differnt tests
-        registry-name: "${{ needs.vars.outputs.REGISTRY_NAME }}"
-        tag: "${{ needs.vars.outputs.branch-name }}"
+        registry-name: "${{ needs.vars.outputs.registry-name }}"
+        repository-suffix: ${{ needs.vars.outputs.repository-suffix }}
+        tag: ${{ github.sha }}
       secrets:
         REGISTRY_USERNAME: ${{ secrets.REGISTRY_USERNAME }}
         REGISTRY_PASSWORD: ${{ secrets.REGISTRY_PASSWORD }}
@@ -471,8 +466,8 @@ With this, the pull request should not be merged manually as an automated proces
 We have in place a workflow(`beta-auto-merge`) which runs on a schedule and handles merging all the `ready for beta` labelled pull requests into `beta`.
 This workflow runs every two weeks, and helps us manage the frequency of updates to the `beta` branch.
 
-Once merged into the beta branch, a workflow will build and tag our container images with the `beta` tag instead of `v2`.
-Users will then be able to use those `beta` tagged images for their notebook servers if they wish to get early access to new features and fixes.
+Once merged into the beta branch, a workflow will build and publish our container images to the `<image>-beta` repositories with the `latest` tag (plus commit SHA tags) instead of `<image>:v2`.
+Users will then be able to use those `<image>-beta:latest` images for their notebook servers if they wish to get early access to new features and fixes.
 
 We also have a second workflow(`beta-promote`) running on a schedule that handles creating a new pull request to promote the beta branch to master.
 It also runs every two weeks, but on alternating weeks from the `beta-auto-merge` workflow.
@@ -490,7 +485,7 @@ The Github workflow is set up to build the images and their dependant stages.
 
 See below for a flowchart of this build.
 
-The main workflow is `docker.yaml`, it controls the stage build order, and what triggers the CI. (Pushes to master, pushes to an open pull-request, and nightly builds)
+The main workflow, `docker.yaml`, controls the stage build order for branch pushes and pull requests. The separate `docker-nightly.yaml` workflow tests the published `v2` images.
 
 The building of a stage is controled by `docker-steps.yaml`. It checks if there are changes to the stage or dependant stages. Builds a new image if there are changes, or pulls a copy of the existing image if not.
 
