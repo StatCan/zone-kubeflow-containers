@@ -32,8 +32,8 @@ COPY --chown=jovyan:sasstaff --from=stcthezoneacr.azurecr.io/sasm8:emudhra26 /us
 
 RUN ln -s /usr/local/SASHome/SASFoundation/9.4/bin/sas_en /usr/local/bin/sas 
 
-# MinIO Client install
-COPY --from=stcthezoneacr.azurecr.io/minio/mc:RELEASE.2025-08-13T08-35-41Z /bin/mc /usr/local/bin/mc
+# Silo / PGSTY MinIO Client install
+COPY --from=pgsty/mc:RELEASE.2026-11-12T00-00-00Z /usr/bin/mc /usr/local/bin/mc
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     libmagic1 \
