@@ -5,6 +5,7 @@ ARG BASE_IMAGE=sas_kernel
 FROM $BASE_IMAGE
 
 USER root
+RUN echo "hi"
 
 # Install AMD AOCL
 ARG AOCL_VERSION=4.0
@@ -55,7 +56,11 @@ COPY woog.sh /opt/conda/envs/condaenv/etc/conda/deactivate.d/woog.sh
 
 # Remove the joblib
 RUN rm /opt/conda/envs/conda-fabric-env/conda-meta/joblib-1.6.0-pyhcf101f3_0.json
+# RUN conda activate conda-fabric-env/
+#     ipython kernel install --name conda-fabric-env --user 
 
+RUN curl -fsSL "https://repo1.maven.org/maven2/io/delta/delta-spark_4.1_2.13/4.2.0/delta-spark_4.1_2.13-4.2.0.jar" -o /tmp/delta-spark_4.1_2.13-4.2.0.jar \
+    && curl -fsSL "https://repo1.maven.org/maven2/io/delta/delta-storage/4.2.0/delta-storage-4.2.0.jar" -o /tmp/delta-storage-4.2.0.jar
 
 USER $NB_USER
    
