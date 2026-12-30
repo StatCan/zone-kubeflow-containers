@@ -269,8 +269,7 @@ RUN set -eu \
         esac; \
         cp -r --update=none "${entry}" "${HOME_TMP}/"; \
     done \
-    && git config --file "${HOME_TMP}/.gitconfig" credential.credentialStore gpg \
-    && git config --file "${HOME_TMP}/.gitconfig" credential.helper manager \
+    && git config --file "${HOME_TMP}/.gitconfig" --replace-all credential.helper store \
     && { \
         printf 'export GPG_TTY=$(tty)\n'; \
         printf 'eval "$(pixi completion --shell bash)"\n'; \
