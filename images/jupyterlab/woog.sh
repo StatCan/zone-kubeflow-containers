@@ -1,0 +1,1 @@
+export SPARK_HOME="/opt/conda/lib/python3.14/site-packages/pyspark"
